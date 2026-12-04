@@ -7,7 +7,10 @@ Public study repo for [pstack-claude](https://github.com/michael-denyer/pstack-c
 - **Public repo.** Never write private project names, employer details, internal hostnames, credentials, or absolute local paths (`/Users/...`). Experiments use fictional or public toy projects.
 - **No global pstack install** (ADR-0001). Never install pstack, or copy pstack skills, into `~/.claude`, `~/.codex`, `~/.gemini`, or `~/.agents`. Never run `npx open-pstack` or `/plugin install pstack` without `--dry-run`.
 - **Upstream is read-only.** Never edit files under `upstream/`. Cite upstream as `upstream/<path>@<tag>`.
-- **Write notes in Chinese.** Keep skill names, command names, and quoted upstream text in English.
+- **Write notes in Chinese.** Keep skill names, command names, key terms, and quoted text in English.
+- **English originals only as evidence.** Read and cite the **Reference Source** (the Zenn book) and `upstream/` in their original English. Never cite a translation as evidence.
+- **Quote, don't reproduce.** The Zenn book is copyrighted and Zenn forbids reposting. Quote at most a few sentences verbatim, with a chapter link; paraphrase the rest. Never commit fetched chapter text to this repo.
+- **Mark every Book Claim.** Write `📖 Book Claim (ch. <slug>)` followed by `✅ confirmed` / `❌ refuted` / `⚠️ differs in port` / `❓ unverified`, with the evidence (`upstream/<path>@<tag>` or `experiments/NNN-slug`).
 
 ## Layout and conventions
 

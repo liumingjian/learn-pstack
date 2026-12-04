@@ -15,14 +15,25 @@
 
 术语见 [GLOSSARY.md](GLOSSARY.md)。
 
+## 资料与知识流向
+
+```
+Reference Source（英文原文：Zenn 书 + upstream 源码，未验证）
+   → 本仓库：Book Claim → Sandbox Experiment → Verdict
+   → 个人工程知识库：只收验证过的结论（毕业一个，沉淀一页）
+```
+
+主要 Reference Source：Kaito, [*Cursor pstack*](https://zenn.dev/sc30gsw/books/7ff701b9811d04)（Zenn，英文）。注意它讲的是 Cursor 原版，书中说法需对照 `upstream/` 核实。本仓库只做章节引用与转述，不转载原文。
+
 ## Graduation（毕业标准）
 
-一个 skill 必须满足全部四项，才能给出 Adopt / Adapt / Skip 结论：
+一个 skill 必须满足全部五项才算毕业：
 
 - [ ] 读懂设计意图与触发场景（Skill Note）
 - [ ] 至少一个 Sandbox Experiment
 - [ ] 与 Matt skills / harness 内置能力的 Collision 分析
 - [ ] Verdict：Adopt / Adapt / Skip
+- [ ] 把验证过的结论沉淀进个人工程知识库（一页 wiki，来源指回本仓库的笔记与实验）
 
 进度用 [GitHub Issues](https://github.com/liumingjian/learn-pstack/issues) 跟踪，一个 skill（组）一个 issue。
 

@@ -26,6 +26,14 @@ _Avoid_: 最新版、master
 一次有意的 **Upstream Snapshot** 升级，附一条只覆盖已学 / 在学 skill 的变化解读。
 _Avoid_: 追版本、同步上游
 
+**Reference Source**:
+用于解读 **pstack** 的外部原始资料，一律使用英文原文（目前是 Kaito 在 Zenn 上的 *Cursor pstack* 一书）；翻译版只供个人阅读，不作为论证依据。
+_Avoid_: 教材、参考书、译本
+
+**Book Claim**:
+**Reference Source** 中关于 pstack 设计或用法的一条说法；在被 **Upstream Snapshot** 源码或 **Sandbox Experiment** 证实前，一律视为假设。
+_Avoid_: 书上说、结论
+
 ### 学习过程
 
 **Skill Note**:
@@ -45,7 +53,7 @@ _Avoid_: 对比测试
 _Avoid_: 冲突、打架（口语可用，文档里用 Collision）
 
 **Graduation**:
-一个 pstack skill 达到全部四项标准：读懂设计意图与触发场景、完成至少一个 **Sandbox Experiment**、写出 **Collision** 分析、给出 **Verdict**。
+一个 pstack skill 达到全部五项标准：读懂设计意图与触发场景、完成至少一个 **Sandbox Experiment**、写出 **Collision** 分析、给出 **Verdict**、把验证过的结论沉淀进个人工程知识库。
 _Avoid_: 学完、掌握
 
 **Verdict**:
