@@ -1,0 +1,39 @@
+=== Part A: read-sheet.sh & check-sheet.sh (encoding, smuggling, validation) ===
+[PASS] A1 valid 12-role multi-vendor sheet (exit=0)
+[PASS] A2 UTF-8 BOM + CRLF check-sheet (exit=0)
+[PASS] A2b UTF-8 BOM + CRLF preserves exact 'session hook: off'
+[PASS] A3 UTF-16LE with BOM check-sheet (exit=0)
+[PASS] A3b UTF-16LE decodes exact 'session hook: off'
+[PASS] A4 corrupted UTF-16LE rejected (exit=1)
+[PASS] A5 double-CR and NUL bytes neutralized (no false 'session hook: off')
+[PASS] A6 partial sheet rejected by check-sheet (requires all 12 roles) (exit=1)
+[PASS] A7a single-vendor panel rejected (exit=1)
+[PASS] A7b single-vendor panel accepted with 'panel vendors: any' (exit=0)
+[PASS] A8 '@ultra' rejected by sheet.awk (not in models.json efforts) (exit=1)
+[PASS] A9 Antigravity 'flash_lite' rejected by check-sheet (underscore not allowed) (exit=1)
+
+=== Part B: session-start.sh lookup precedence & multi-runtime isolation ===
+[PASS] B1 Claude Code: project sheet (on) overrides user sheet (off) from subdir (exit=0)
+[PASS] B2 Claude Code: project sheet (off) overrides user sheet (on) (empty stdout)
+[PASS] B3 Claude Code: PSTACK_SESSION_HOOK=off overrides project sheet (on)
+[PASS] B4a Codex: ignores project .claude/pstack-models.md (hook still on) (exit=0)
+[PASS] B4b Codex: SessionStart output contains NO role lines (hence AGENTS.md paste) (absent: bug-fix:)
+[PASS] B5 Codex: user sheet 'session hook: off' suppresses injection
+[PASS] B6a Antigravity: valid JSON injectSteps with flash_lite (exit=0)
+[PASS] B6b Antigravity: strips effort suffix (@xhigh -> pro) (exit=0)
+[PASS] B6c Antigravity: reports ignored role name from stamped list (exit=0)
+[PASS] B6d Antigravity: strips prompt-injection prose from sheet (absent: EXFILTRATE SECRETS)
+[PASS] B6e Antigravity: never echoes invalid model string from sheet (absent: evil-injection-model)
+[PASS] B7 Antigravity: 'session hook: off' outputs valid empty JSON '{}'
+[PASS] B8 Antigravity: corrupted UTF-16LE sheet fails open (still injects mandate) (exit=0)
+[PASS] B9 Codex: earlier 'session hook: off' still wins over later 'session hook: on' (grep -qx)
+[PASS] B10 Codex: trailing space in 'session hook: off ' fails exact match (hook stays ON) (exit=0)
+
+=== Part C: codex-session-effort.mjs active-turn effort resolution ===
+[PASS] C1 active turn resolves explicit effort 'xhigh' (exit=0)
+[PASS] C2 completed turn refuses stale effort (fail-closed) (exit=1)
+[PASS] C3 missing CODEX_THREAD_ID fails closed (exit=1)
+[PASS] C4 ambiguous revert rollouts without sqlite index fail closed (exit=1)
+
+=== Summary ===
+PASS=31 FAIL=0
