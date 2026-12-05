@@ -1,13 +1,13 @@
 ---
 name: ps-create-verification-skill
-description: "Generate or audit a persistent project-local verification skill (`verify`) with an executable app-driving helper and Feature Map so future agents can launch the real app, exercise user paths, and prove behavior with evidence. Use when a repo lacks scripted end-to-end verification, or to audit/update an existing verify skill and feature map after app changes. Use Matt's `tdd` for test-first development at code seams and `diagnosing-bugs` for throwaway single-bug reproduction loops."
+description: "Generate a persistent project-local verification skill (`verify`) with an executable app-driving helper and Feature Map so future agents can launch the real app, exercise user paths, and prove behavior with evidence. Use when a repo lacks scripted end-to-end verification (0→1 setup). Use `ps-maintain-verification-skill` to audit or update an existing `verify` skill after app changes, Matt's `tdd` for test-first development at code seams, and `diagnosing-bugs` for throwaway single-bug reproduction loops."
 ---
 
-# Create or Audit a Verification Skill
+# Create a Verification Skill
 
 Build a reusable, project-local verification skill that drives the real app the way a user does and captures durable proof. Write it for a cold agent reading it mid-task with zero prior knowledge of the repo.
 
-If the repo already has a project-local `verify` skill and the user asks to audit or update it, jump to [Audit Mode](#audit-mode).
+If the repo already has a project-local `verify` skill and the user asks to audit or update it, use `ps-maintain-verification-skill` instead.
 
 ## 1. Interview the Repo First
 
@@ -49,17 +49,4 @@ Keep implementation internals out of the map. A proof that exercises only one en
 
 Execute the generated skill once end-to-end: launch → doctor → drive at least one mapped feature → capture evidence → run cleanup → **confirm proof artifacts still exist on disk and scratch data/processes are gone**. Run cleanup after failed attempts too. A skill that was never executed is a draft, not a deliverable. If proved in a stand-in environment, list every unverified setup assumption.
 
-Include a brief **Maintenance** note in the generated `SKILL.md` reminding future agents: never edit product code while auditing verification, and never mask a product regression by editing the feature map.
-
-## Audit Mode
-
-When auditing an existing `verify` skill and feature map after app changes:
-
-1. **Edit scope:** modify only the verification skill directory; **never edit product code**.
-2. **Source & index check:** verify `features/README.md` matches all feature files, check each feature against current source (single-agent by default; use parallel read-only subagents only when the map has 8+ features), and scan recent git changes for unmapped user-facing surfaces.
-3. **Serial live pass:** drive every mapped feature live from the coordinator (never drive one app instance concurrently), holding three invariants: run `doctor` before the first drive and after any failure; confirm evidence survives cleanup; leave zero leaked processes or scratch data.
-4. **Three-way triage & outcome:**
-   - **Doc drift** (wrong/missing user-POV step) → fix the feature map.
-   - **Harness gap** (app works, helper cannot drive it) → fix helper & re-drive live.
-   - **Product regression** (app behavior is broken) → report to user; **do not** edit product code or rewrite docs to hide it.
-   - Report one explicit outcome: **`clean`**, **`changed`** (all fixes re-verified live), or **`blocked`** (exact blocker stated).
+Include a brief **Maintenance** note in the generated `SKILL.md` reminding future agents to use `ps-maintain-verification-skill` for periodic audits, never edit product code while auditing verification, and never mask a product regression by editing the feature map.

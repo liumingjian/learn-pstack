@@ -1,13 +1,13 @@
 ---
 name: ps-create-formal-verification-skill
-description: "Generate or re-sync a project-local formal verification skill that exhaustively checks high-risk invariants tests rarely reach (races, retries, leases, state machines, parsers, unsafe code). Picks the lowest-friction runnable verifier — using installed provers (TLC/TLA+, Kani, Lean, Z3) or a fast zero-dependency native bounded state-space/property checker directly against real code — and proves the check catches a real mutation. Use for \"model-check this race\", \"prove this invariant\", or auditing a formal check after refactors."
+description: "Generate a project-local formal verification skill that exhaustively checks high-risk invariants tests rarely reach (races, retries, leases, state machines, parsers, unsafe code). Picks the lowest-friction runnable verifier — using installed provers (TLC/TLA+, Kani, Lean, Z3) or a fast zero-dependency native bounded state-space/property checker directly against real code — and proves the check catches a real mutation (0→1 setup). Use for \"model-check this race\" or \"prove this invariant\"; use `ps-maintain-formal-verification-skill` to re-sync an existing formal check after code changes."
 ---
 
-# Create or Sync a Formal Verification Skill
+# Create a Formal Verification Skill
 
 A unit test checks the cases someone thought to write. Formal verification checks *every* case in a stated scope: every step interleaving, every input up to a bound, or every input by proof. Find the highest-risk invariant in the repo, verify it with a runnable tool, and leave a project-local skill so future agents re-check it on every relevant change.
 
-If the repo already has a formal verification skill and the user asks to bring it back in sync after changes, jump to [Sync Mode](#sync-mode).
+If the repo already has a formal verification skill and the user asks to bring it back in sync after changes, use `ps-maintain-formal-verification-skill` instead.
 
 ## 1. Choose the Target from the Code
 
@@ -47,15 +47,4 @@ Follow the generated skill once as the next agent would:
 
 ## 6. Hand Off
 
-Report in plain words: (1) property & harm (one sentence each), (2) tool chosen & why, (3) bounds/assumptions & what is not covered, (4) baseline findings with shortest code-level counterexamples, (5) exact rerun command, and (6) mutation-kill verification result.
-
-## Sync Mode
-
-When re-syncing an existing formal verification skill after merges or refactors that skipped it:
-
-1. **Edit scope:** edit only verification files and the formal skill; never edit product code unless asked.
-2. **Baseline run:** run the check as-is first (a pass only proves the *old* description).
-3. **Diff from sync commit:** inspect `git diff <sync-commit>..HEAD` on covered files (including renamed/moved functions and new writers to guarded state). Classify each change: *no effect*, *code shape changed* (update model/harness), *promise changed on purpose with evidence* (update property and cite evidence), or *promise may be broken*.
-4. **Update from code, not result:** bring the model/harness in line with the real code *before* rerunning.
-5. **Rerun & judge:** on **pass**, mutate the new code to prove the updated check can still fail; on **fail**, replay the counterexample step-by-step against real code to separate harness drift from a real bug (citing the introducing commit).
-6. **Advance sync commit & report:** update covered files/bounds/sync commit only after confirmation, and state one explicit outcome per check: **`in sync`**, **`updated`**, **`bug`** (can pair with `updated`), or **`blocked`**.
+Report in plain words: (1) property & harm (one sentence each), (2) tool chosen & why, (3) bounds/assumptions & what is not covered, (4) baseline findings with shortest code-level counterexamples, (5) exact rerun command, and (6) mutation-kill verification result. Note in the generated skill to use `ps-maintain-formal-verification-skill` after refactors that touch covered code.

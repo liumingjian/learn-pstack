@@ -5,15 +5,18 @@
 - **Issue**：#20
 - **Reference Source**：Ch [27](https://zenn.dev/sc30gsw/books/7ff701b9811d04/viewer/9884cb)（`/create-verification-skill` & `/maintain-verification-skill`）、Ch [45](https://zenn.dev/sc30gsw/books/7ff701b9811d04/viewer/c9901e)（Guide 1：优先构建 verification skill）、Ch [28-1](https://zenn.dev/sc30gsw/books/7ff701b9811d04/viewer/090a0b) / [28-2](https://zenn.dev/sc30gsw/books/7ff701b9811d04/viewer/090a0b-2)（`/create-formal-verification-skill`）、Ch [29-1](https://zenn.dev/sc30gsw/books/7ff701b9811d04/viewer/a8d5f5) / [29-2](https://zenn.dev/sc30gsw/books/7ff701b9811d04/viewer/a8d5f5-2)（`/maintain-formal-verification-skill`）；书中依据 Cursor pstack `0.15.51`
 - **实验**：[013-verification-skills-evaluation](../experiments/013-verification-skills-evaluation/README.md)（Codex CLI `0.172.0` 隔离沙箱 7 臂：Part A 应用驱动技能生成 `1a`/`1b`/`1c` + Part B 离线无外部 prover 形式化验证 `2a`/`2b` + Part C 漂移审计 `3a`/`3b`）
-- **Verdict（逐个判定）**：
-  - `create-verification-skill` → **`Adapt`** → [`plugin/skills/ps-create-verification-skill/SKILL.md`](../plugin/skills/ps-create-verification-skill/SKILL.md)（去除跨平台映射与 `/maintain-verification-skill` 悬空依赖，显式规范 `.agents/skills/verify/` 与沙箱回退，并内嵌轻量 Audit Mode）
-  - `maintain-verification-skill` → **`Skip`**（强制按 feature 并发起 subagent 在小项目上造成 3.2× 输入 token 与 4.2× 耗时浪费，且假设每日自动 PR 流程；核心三分类分流与单协调者实测纪律已折叠吸收进 `ps-create-verification-skill` Audit Mode）
-  - `create-formal-verification-skill` → **`Adapt`** → [`plugin/skills/ps-create-formal-verification-skill/SKILL.md`](../plugin/skills/ps-create-formal-verification-skill/SKILL.md)（保留七大质量门槛与变异击杀纪律，改为「本地已装 prover 优先 → 无外部 prover 直接对真实生产代码构建零依赖有界穷举/属性检查器」，去除 TLA+ 默认偏置与 `/statechart` 联网耦合，并内嵌 Sync Mode）
-  - `maintain-formal-verification-skill` → **`Skip`**（仅对独立语言 `.tla`/`.lean` 规格的频繁维护才值独立常驻槽位；当检查器直接运行于生产代码时，其 `sync commit` diff、按代码更新与通过后变异击杀/失败后逐步回放协议已吸收进 `ps-create-formal-verification-skill` Sync Mode）
+- **Verdict（逐个判定，两对均保留 0→1 / 1→N 成对职责）**：
+  - `create-verification-skill` → **`Adapt`** → [`plugin/skills/ps-create-verification-skill/SKILL.md`](../plugin/skills/ps-create-verification-skill/SKILL.md)（专注 0→1 创建项目级 `verify` 技能 + `Doctor` + Feature Map；去除跨平台映射耦合，显式规范 `.agents/skills/verify/` 与沙箱回退，并在维护提示中指向 `ps-maintain-verification-skill`）
+  - `maintain-verification-skill` → **`Adapt`** → [`plugin/skills/ps-maintain-verification-skill/SKILL.md`](../plugin/skills/ps-maintain-verification-skill/SKILL.md)（专注 1→N 审计与更新；保留三分类分流、串行实测、禁改产品代码与 `clean`/`changed`/`blocked` 结果，但改为**默认单 agent、仅 8+ feature 才扇出**并解除每日自动 PR 基础设施耦合——在实验 013 臂 `3b` 中已实证同等精度下省 69.1% token、76.3% 耗时）
+  - `create-formal-verification-skill` → **`Adapt`** → [`plugin/skills/ps-create-formal-verification-skill/SKILL.md`](../plugin/skills/ps-create-formal-verification-skill/SKILL.md)（专注 0→1 创建；保留七大质量门槛与变异击杀纪律，改为「本地已装 prover 优先 → 无外部 prover 直接对真实生产代码构建零依赖有界穷举/属性检查器」，去除 TLA+ 默认偏置与 `/statechart` 联网耦合，并指向 `ps-maintain-formal-verification-skill`）
+  - `maintain-formal-verification-skill` → **`Adapt`** → [`plugin/skills/ps-maintain-formal-verification-skill/SKILL.md`](../plugin/skills/ps-maintain-formal-verification-skill/SKILL.md)（专注 1→N 重同步；移除跨平台映射耦合，保留 `sync commit` diff、新写入者追踪、先按代码更新再重跑、通过后安全变异击杀与失败后逐行回放，并补齐 `.agents/` 只读沙箱的 `blocked` 处理）
 
 ## 一句话
 
-`pstack` 的验证家族由两对“生成 + 维护”元技能（meta-skills）组成：**应用驱动对**（`create/maintain-verification-skill`）让代理像真实用户一样启动并操作应用、沉淀 Feature Map 与可复用驱动 CLI；**形式化验证对**（`create/maintain-formal-verification-skill`）则面向测试难以触达的并发/状态机/重试不变量，通过有界穷举或证明捕获隐蔽缺陷。静态审计与 7 臂 Codex 沙箱实验给出清晰分化：**两个 `create-*` 技能精准填补了 Matt skills 的空白**（Matt `tdd` 测代码 seam，Matt `diagnosing-bugs` 只建一次性排障回路并在结束时删除），经去耦合与本地化改造后分别以 `ps-create-verification-skill`（耗时最短、仅 6 命令、内置 Audit Mode）和 `ps-create-formal-verification-skill`（耗时从 600s 超时压到 **197.6s**、输入 token **-48.5%**、离线直接对生产代码穷举 1,109 调度并额外挖出 3 类并发 bug）毕业；而**两个 `maintain-*` 技能在个人/小团队本地 harness 下不值得单独占用常驻技能槽位**——`maintain-verification-skill` 的每 feature 扇出在 3-feature 仓库上烧掉 **801k tokens / 588s**（单线程 Audit Mode 仅用 **248k tokens / 140s** 就达成同等 100% 分流精度），`maintain-formal-verification-skill` 的核心反漂移纪律也完全可以作为 Sync Mode 内嵌进生成与项目技能中。
+`pstack` 的验证家族由两对“0→1 创建 + 1→N 维护”元技能（meta-skills）组成：**应用驱动对**（`create/maintain-verification-skill`）让代理像真实用户一样启动并操作应用、沉淀 Feature Map 与可复用驱动 CLI，并在应用演进后持续巡检；**形式化验证对**（`create/maintain-formal-verification-skill`）则面向测试难以触达的并发/状态机/重试不变量，通过有界穷举或证明捕获隐蔽缺陷，并在代码重构后按 `sync commit` 保持同步。静态审计与 7 臂 Codex 沙箱实验表明：**四者均精准填补 Matt skills 的持久化验证空白**（Matt `tdd` 测代码 seam，Matt `diagnosing-bugs` 只建一次性排障回路并在结束时删除），但上游实现都存在强耦合或高开销问题——经去耦合与单线程化改造后，四者以成对方式全部 **`Adapt`** 毕业：
+- `ps-create-verification-skill`（耗时最短、仅 6 命令） + `ps-maintain-verification-skill`（默认单 agent 审计，实验 013 `3b` 实证将 801k tokens / 588s 压降至 **248k tokens (-69.1%) / 140s (-76.3%)**，精度完全一致）；
+- `ps-create-formal-verification-skill`（离线直测生产代码，耗时从 600s 超时压到 **197.6s**、输入 token **-48.5%**、穷举 1,109 调度捕获 4 类并发 bug） + `ps-maintain-formal-verification-skill`（承接 `sync commit` 反漂移、先改模型再重跑与变异击杀/回放纪律）。
+保持两对独立拆分而非折叠进 `ps-create-*`，是为了确保 0→1 与 1→N 命名直观、触发零歧义、审计时不加载 0→1 生成指令。
 
 ---
 
@@ -89,13 +92,13 @@
 - **零同名 Collision**：`mattpocock-skills@1.3.2` 中不存在 `create-verification-skill`、`maintain-verification-skill`、`create-formal-verification-skill`、`maintain-formal-verification-skill` 或 `verify` / `qa` 同名技能。
 - **职责边界清晰互补（非竞争）**：
 
-| 维度 | Matt `tdd` (`1.3.2`) | Matt `diagnosing-bugs` (`1.3.2`) | `ps-create-verification-skill` (Adapt) | `ps-create-formal-verification-skill` (Adapt) |
+| 维度 | Matt `tdd` (`1.3.2`) | Matt `diagnosing-bugs` (`1.3.2`) | `ps-create/maintain-verification-skill` (Adapt 对) | `ps-create/maintain-formal-verification-skill` (Adapt 对) |
 | --- | --- | --- | --- | --- |
-| **核心目标** | 公共 seam 处红→绿增量开发测试套件 | 针对*单个已报 bug* 构造紧致复现回路并定位根因 | 为仓库构建**持久化的端到端应用驱动技能 + Feature Map** | 针对测试难达的并发/状态机/重试不变量做**有界穷举或证明** |
+| **核心目标** | 公共 seam 处红→绿增量开发测试套件 | 针对*单个已报 bug* 构造紧致复现回路并定位根因 | 为仓库构建并维护**持久化的端到端应用驱动技能 + Feature Map** | 针对测试难达的并发/状态机/重试不变量做**有界穷举或证明并保同步** |
 | **验证资产寿命** | 持久（进仓库测试套件） | **一次性**（Phase 6 明确删除 throwaway harness） | **持久**（进仓库项目级 `verify` 技能与 `features/`） | **持久**（进仓库 `<area>` 技能 + `sync commit` 追踪） |
 | **测试视角** | 代码公共接口/契约 | 围绕特定故障现象的最小复现 | 真实用户路径（启动、Doctor、操作、二次读取副作用、清理留证） | 穷举调度交错/输入空间，证明「作用域内无反例」或给出最短反例 |
-| **反漂移机制** | CI 随 PR 运行 | 无（修完即转回归测试） | 内嵌 **Audit Mode**（三分类分流、禁改产品代码） | 内嵌 **Sync Mode**（`sync commit` diff、变异击杀、反例回放） |
-| **与 Matt `writing-for-agents` 关系** | 互补 | 互补 | 遵循其渐进披露（`features/README.md` 索引按需加载）与零缓存冗余原则 | 遵循其高信噪比与单真源原则（合并 Sync Mode 省去常驻维护技能上下文开销） |
+| **反漂移机制** | CI 随 PR 运行 | 无（修完即转回归测试） | 独立 `ps-maintain-verification-skill`（默认单 agent、三分类分流、禁改产品代码） | 独立 `ps-maintain-formal-verification-skill`（`sync commit` diff、变异击杀、反例回放） |
+| **与 Matt `writing-for-agents` 关系** | 互补 | 互补 | 遵循其渐进披露（`features/README.md` 索引按需加载）与单一职责拆分原则 | 遵循其高信噪比原则（0→1 创建与 1→N 同步拆开，互不污染提示上下文） |
 
 ---
 
@@ -120,20 +123,20 @@
 
 ### 1. `create-verification-skill` → **`Adapt`** → [`plugin/skills/ps-create-verification-skill/SKILL.md`](../plugin/skills/ps-create-verification-skill/SKILL.md)
 
-- 满足 ADR-0002：零 hook、零 `codex-tools.md`/`agy-tools.md` 依赖、零 `/maintain-verification-skill` 悬空引用，在 `description` 中明确与 Matt `tdd`、`diagnosing-bugs` 的边界。
-- 关键改良：① 明确跨 harness 目录策略（默认 `.agents/skills/verify/`，遇 `.agents/` 只读沙箱时透明回退并挂 `AGENTS.md` 指针）；② 内化 Feature Map 四段 H2 契约与可复用驱动 CLI（*Build the Lever*）指引；③ 折叠轻量 **Audit Mode**（默认单线程，仅 8+ feature 才考虑扇出），取代独立的 `maintain-verification-skill`。
+- 满足 ADR-0002：零 hook、零 `codex-tools.md`/`agy-tools.md` 依赖，在 `description` 中明确与 `ps-maintain-verification-skill`（1→N 审计）、Matt `tdd`、`diagnosing-bugs` 的边界。
+- 关键改良：① 明确跨 harness 目录策略（默认 `.agents/skills/verify/`，遇 `.agents/` 只读沙箱时透明回退并挂 `AGENTS.md` 指针）；② 内化 Feature Map 四段 H2 契约与可复用驱动 CLI（*Build the Lever*）指引；③ 专注 0→1 生成并在生成技能的 Maintenance 段落指向 `ps-maintain-verification-skill`。
 
-### 2. `maintain-verification-skill` → **`Skip`**
+### 2. `maintain-verification-skill` → **`Adapt`** → [`plugin/skills/ps-maintain-verification-skill/SKILL.md`](../plugin/skills/ps-maintain-verification-skill/SKILL.md)
 
-- 强制按 feature 文件扇出 subagent 在中小项目上造成 **3.2× token 与 4.2× 耗时浪费**（`3a` vs `3b`），且耦合每日定时自动提 PR 的团队基础设施（Dr Eggbot / Cloud Agents），并在 Codex `workspace-write` 下触发 `.agents/` 只读阻断。
-- **吸收进 `ps-create-verification-skill` Audit Mode 的精华**：3 种结果（`clean`/`changed`/`blocked`）、严格编辑边界（禁改产品代码、绝不用改文档掩盖回归）、三分类分流（文档漂移 / harness 缺口 / 产品回归）、单协调者串行实测三不变量（异常先 Doctor、清理留证据、零残留进程）。
+- 上游原版强制按 feature 文件扇出 subagent 在中小项目上造成 **3.2× token 与 4.2× 耗时浪费**（`3a` vs `3b`），且耦合每日定时自动提 PR 的团队基础设施（Dr Eggbot / Cloud Agents）；但 1→N 维护能力本身是验证闭环不可或缺的另一半。
+- 关键改良（实验 013 臂 `3b` 实证的核心协议独立成 skill）：① **默认单 agent 查源码、仅 8+ feature 地图才扇出**（实测省 69.1% token、76.3% 耗时且精度一致）；② 完整保留 3 种结果（`clean`/`changed`/`blocked`）、严格编辑边界（禁改产品代码、绝不用改文档掩盖回归）、三分类分流（文档漂移 / harness 缺口 / 产品回归）与单协调者串行实测三不变量；③ 解除自动 PR 耦合，并显式处理 `.agents/` 只读沙箱的 `blocked` 输出。
 
 ### 3. `create-formal-verification-skill` → **`Adapt`** → [`plugin/skills/ps-create-formal-verification-skill/SKILL.md`](../plugin/skills/ps-create-formal-verification-skill/SKILL.md)
 
 - 填补 Matt skills 在并发竞态、状态机与重试不变量穷举验证上的空白；即便离线无外部 prover，七大门槛依然能驱动代理对真实生产代码产出毫秒级高命中率有界模型检查器。
-- 关键改良：① 单步本地探活，已装 TLC/Kani/Lean/Z3 才用外部工具，否则直接对生产代码构建零依赖有界穷举调度器或属性检查器，彻底移除 `/statechart` 联网耦合；② 明确安全变异清理（避开 `rm -rf` 护栏冲突），实证提速 3×、省 48.5% token；③ 内嵌 **Sync Mode** 承接代码演进后的 `sync commit` 重同步。
+- 关键改良：① 单步本地探活，已装 TLC/Kani/Lean/Z3 才用外部工具，否则直接对生产代码构建零依赖有界穷举调度器或属性检查器，彻底移除 `/statechart` 联网耦合；② 明确安全变异清理（避开 `rm -rf` 护栏冲突），实证提速 3×、省 48.5% token；③ 专注 0→1 创建并在交付技能中指向 `ps-maintain-formal-verification-skill`。
 
-### 4. `maintain-formal-verification-skill` → **`Skip`**
+### 4. `maintain-formal-verification-skill` → **`Adapt`** → [`plugin/skills/ps-maintain-formal-verification-skill/SKILL.md`](../plugin/skills/ps-maintain-formal-verification-skill/SKILL.md)
 
-- 核心价值集中在维护独立语言外部规格（如 `.tla`/`.lean`）防假通过；当形式化检查直接运行在生产代码上时，模型漂移面显著收窄，单独维持一个低频全局技能不划算（按 Matt `writing-for-agents` 会增加常驻 context load 与认知负担）。
-- **吸收进 `ps-create-formal-verification-skill` Sync Mode 的精华**：4 类结果（`in sync` / `updated` / `bug` / `blocked`）、`sync commit..HEAD` 覆盖代码与新写入者追踪、**先按代码更新再重跑（不凑通过）**、通过后变异击杀与失败后逐行代码回放。
+- 与 `ps-create-formal-verification-skill` 成对承担 1→N 反漂移同步，避免「`create-*` 名称掩盖维护入口」的触发歧义，也避免定期同步时加载 0→1 创建指南。
+- 关键改良：① 移除 `codex-tools.md`/`agy-tools.md` 等平台映射依赖；② 完整保留 4 类结果（`in sync` / `updated` / `bug` / `blocked`）、`sync commit..HEAD` 覆盖代码与新写入者追踪、**先按代码更新再重跑（不凑通过）**、通过后安全变异击杀（避开 `rm -rf`）与失败后逐行代码回放；③ 补齐 `.agents/` 只读沙箱的 `blocked` 汇报规范。
