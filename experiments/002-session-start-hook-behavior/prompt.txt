@@ -1,0 +1,1 @@
+Add multi-currency support (`USD` and `EUR`, default `USD`) to `formatReceipt` and `checkout`, and validate that `calculateTotal` rejects unknown currency codes or keeps rounding consistent with a `currency` option (`{ currency?: 'USD' | 'EUR' }`). Update all callers and tests so both USD (`$`) and EUR (`€`) are covered, then run `npm test` to verify.
