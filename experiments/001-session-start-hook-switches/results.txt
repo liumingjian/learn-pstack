@@ -1,0 +1,38 @@
+### A claude, no sheet
+exit=0 bytes=982
+<EXTREMELY_IMPORTANT>
+You have pstack.
+
+
+### B claude, PSTACK_SESSION_HOOK=off
+exit=0 bytes=0
+
+
+### C claude, user sheet hook off
+exit=0 bytes=0
+
+
+### D claude, project sheet hook off
+exit=0 bytes=0
+
+
+### E claude, undecodable user sheet
+exit=0 bytes=982
+<EXTREMELY_IMPORTANT>
+You have pstack.
+
+
+### F codex, no sheet
+exit=0 bytes=982
+<EXTREMELY_IMPORTANT>
+You have pstack.
+
+
+### G agy, no sheet (cwd=plugin root)
+exit=0 bytes=1195
+{"injectSteps":[{"systemMessage":{"systemMessage":"<EXTREMELY_IMPORTANT>\nYou have pstack.\n\nRead the `poteto-mode` skill's `SKILL.md` in full with `read_file` and follow its instructions when a task meets any of these:\n\n- it touches more than one file, or changes a signature other files call\n- it involves a design or architecture choice\n- it is a bug whose cause is not yet known, or a performance issue\n\nIt routes to the right pstack skill from there. For smaller tasks, such as a contained change to one file with an obvious test, a question, or a one-line edit, work directly and verify on the real artifact.\n\nWhen the intent is already specific, enter that skill directly: `tdd`, `architect`, `how`, `why`, `arena`, `interrogate`.\n\nResolve every Claude tool, model, and built-in skill a pstack skill names through the Antigravity mapping in the `poteto-mode` skill directory, `references/agy-tools.md`.\n\nUser instructions (`GEMINI.md`, `AGENTS.md`, direct requests) take precedence. Other session-start mandates still apply. Their skill checks run as before, and when a task meets the criteria above they route implementation through poteto-mode.\n</EXTREMELY_IMPORTANT>"}}]}
+
+### H unknown runtime
+exit=2 bytes=96
+session-start.sh: unknown runtime 'cursor' (expected agy, claude, codex, copilot, muse, or vibe)
+

@@ -42,7 +42,7 @@ Reference Source（英文原文：Zenn 书 + upstream 源码，未验证）
 | 阶段 | 内容 | 方式 |
 | --- | --- | --- |
 | ① 系统层 | SessionStart hook、`poteto-mode` 路由、`setup-pstack` 与 model sheet | 读源码 + 实验：看它如何接管会话 |
-| ② 原则 | 27 个 `principle-*` | 只读，提炼设计哲学 |
+| ② 原则 | 24 个 `principle-*` | 只读，提炼设计哲学 |
 | ③ 与 Matt 重叠 | `tdd`、`teach`、`interrogate`/`thermos` ↔ `code-review`、`architect` ↔ `codebase-design`、`reflect`/`correct` ↔ `retro` … | Coexistence Experiment，逐对比较 |
 | ④ pstack 独有 | `arena`、`blast-radius`、`correct`、verification 系列 … | Sandbox Experiment |
 | ⑤ 长尾 | 其余 skill | 按需 |
