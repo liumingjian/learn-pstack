@@ -3,7 +3,7 @@
 - **Upstream Snapshot**：`v0.9.176`
 - **Issue**：#1
 - **Reference Source**：Ch 7、Ch 9、Ch 41-1（书中依据的是 Cursor pstack `0.15.51`）
-- **实验**：[001-session-start-hook-switches](../experiments/001-session-start-hook-switches/README.md)
+- **实验**：[001-session-start-hook-switches](../experiments/001-session-start-hook-switches/README.md)（开关输出）、[002-session-start-hook-behavior](../experiments/002-session-start-hook-behavior/README.md)（Codex 行为对比）
 
 ## 一句话
 
@@ -50,11 +50,11 @@
 - **直达入口**：意图已经明确时直接进 `pstack:tdd`、`architect`、`how`、`why`、`arena`、`interrogate`。
 - **优先级声明**："User instructions (CLAUDE.md, AGENTS.md, direct requests) take precedence. Other session-start mandates, such as superpowers, still apply."
 
-### 4. 实验验证到的行为（实验 001）
+### 4. 实验验证到的行为（实验 001 & 002）
 
-- 三种开关都有效：环境变量、用户级 sheet、项目级 sheet。
-- **sheet 坏了就自动恢复注入**（fail-open，默认路由开启）。
-- 注入大约 1 KB。在 `clear` 或 `compact` 之后会**重新注入**。
+- **开关行为（实验 001）**：三种开关都有效（环境变量、用户级 sheet、项目级 sheet）；**sheet 坏了就自动恢复注入**（fail-open，默认路由开启）；注入约 1 KB，在 `clear` / `compact` 后重新注入。
+- **真实会话行为（实验 002，Codex CLI，4 组对照）**：对同一个 4 文件、改签名的玩具任务，开启 hook 后 agent 立刻路由到 `poteto-mode`，连续读取 12 个 pstack 文件（含 `feature` playbook、`architect`、`unslop`、4 个 principle），派生 1 个 subagent 在临时 worktree 里实现并先跑红再跑绿——总计 **604k input tokens（基线的 5.1×）、121s（2.2×）**。仅设置 `PSTACK_SESSION_HOOK=off`（仍保留 68 个 skill）后，读取 pstack 文件数归零，耗时回到 46s（仅多 ~12% skill 列表开销）。
+- **优先级声明实测有效（实验 002 D 组）**：在 `AGENTS.md` 里**明确禁止** `poteto-mode` / `pstack:*` 时，确实压过了 `<EXTREMELY_IMPORTANT>`（0 个 pstack 文件被读取，54s）。但默认没有显式禁止的仓库都会被接管。
 
 ## Book Claims
 
@@ -76,7 +76,7 @@
 | 原因不明的 bug、性能问题 | `diagnosing-bugs` |
 | 直达 `pstack:tdd` | Matt `tdd`（同名） |
 
-"User instructions take precedence"**只有在 AGENTS.md / CLAUDE.md 明确写了相反要求时才起作用**。你目前的 AGENTS.md 没有写"多文件任务走 Matt 流程"，所以一旦装上 hook，这三类任务默认会被 pstack 接管。再加上 `<EXTREMELY_IMPORTANT>` 这个强调标签，以及压缩上下文后会重新注入，它在注意力上很可能压过 Matt skills 的 description 触发。（这一点是推断，待行为实验验证。）
+"User instructions take precedence"**只有在 AGENTS.md / CLAUDE.md 明确写了相反要求时才起作用**（实验 002 D 组已证实：明确禁止 `poteto-mode` 可以压过 `<EXTREMELY_IMPORTANT>`，但默认没有显式禁止的仓库都会被接管）。同时实验 002 也说明：开启 hook 的 pstack 是"默认接管所有多文件任务"，而 Matt skills 是"显式调用或强信号触发"，两者默认共存时，注意力与控制权会明显向 pstack 倾斜。
 
 **和 harness 的冲突**：Antigravity 版本要求 agent 用 `read_file` 读 skill，并且走 `agy-tools.md` 的映射，等于又多了一层"把 Claude 的概念翻译成 Antigravity 的"规则。
 
@@ -86,7 +86,7 @@
 - 需要 pstack 的流程时，按**原版的方式显式调用**（以后是 `ps-poteto-mode`，或者直接调用某个 `ps-*` skill）。这正好回到 Cursor 原版的设计："只对你附上它的那条消息生效"。
 - 值得借鉴的是**这三条路由条件本身**：它们说清了"什么样的任务值得走重流程"。这可以作为 Matt skills 的参考：用来判断一个任务该直接做，还是先走 `to-spec`。
 
-## 待验证（后续实验）
+## 后续观察点
 
-- **行为验证**：同一个多文件任务，在"有 hook + Matt skills 共存"和"无 hook"两种条件下，agent 分别走哪条流程。需要一个可以只对单次会话加载插件的 harness 环境，比如 Claude Code 的 `--plugin-dir`，或者用临时的 `CODEX_HOME`。
-- 如果在 AGENTS.md 里写一句"多文件任务走 Matt 的 to-spec 流程"，能否稳定压过 mandate。
+- 实验 002 已用 Codex 验证了 hook 的路由行为与 `AGENTS.md` 覆盖效果，但样本仅为 1 个小型 JS 玩具任务。
+- B 组虽然花了 5.1× token，但产出的代码结构（单一 `CURRENCY_SYMBOLS` 事实来源 + `Object.hasOwn` 校验 + 先红后绿验证）确实比基线更严谨——说明重流程的价值在**高复杂度任务**而非日常小改，更应该由人显式触发（留待 #2 `poteto-mode` 深入拆解）。
